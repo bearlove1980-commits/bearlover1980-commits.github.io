@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Video Highlight Compiler</string>
+    <string name="permission_denied">動画へのアクセス権限が必要です</string>
+    <string name="status_idle">動画を選んでハイライトを自動作成</string>
+    <string name="status_analyzing_audio">音声を解析中…</string>
+    <string name="status_analyzing_motion">動きを解析中…</string>
+    <string name="status_analyzing_face">表情を解析中…</string>
+    <string name="status_scoring">スコアリング中…</string>
+    <string name="status_compiling">動画を合成中…</string>
+    <string name="result_summary">完成！ハイライト %1$d シーン (%2$d秒)\n保存先: %3$s</string>
+    <string name="error_prefix">エラー: %1$s</string>
+    <string name="error_no_highlights">ハイライト区間が見つかりませんでした</string>
+    <string name="error_no_audio">音声トラックがないため、動きと表情のみで判定しました</string>
+    <string name="share_chooser_title">ハイライト動画をシェア</string>
+    <string name="btn_select">動画を選択</string>
+    <string name="btn_share">シェア</string>
+    <string name="btn_reset">リセット</string>
 </resources>

@@ -35,9 +35,6 @@ android {
         viewBinding = true
     }
 
-    aaptOptions {
-        noCompress("tflite")
-    }
 }
 
 dependencies {
@@ -52,11 +49,6 @@ dependencies {
 
     // ML Kit – Face Detection (expression/emotion scoring)
     implementation("com.google.mlkit:face-detection:16.1.5")
-
-    // TensorFlow Lite – on-device ML classifier
-    implementation("org.tensorflow:tensorflow-lite:2.14.0")
-    implementation("org.tensorflow:tensorflow-lite-support:0.4.4")
-    implementation("org.tensorflow:tensorflow-lite-task-vision:0.4.4")
 
     // FFmpeg Mobile – video segment extraction & concatenation
     implementation("com.arthenica:ffmpeg-kit-full:6.0-2")

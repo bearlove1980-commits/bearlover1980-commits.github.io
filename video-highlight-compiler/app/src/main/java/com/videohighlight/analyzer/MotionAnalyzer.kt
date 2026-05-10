@@ -20,47 +20,63 @@ class MotionAnalyzer(private val context: Context) {
     suspend fun analyze(videoUri: Uri, sampleIntervalMs: Long = 500L): List<MotionWindow> =
         withContext(Dispatchers.IO) {
             val retriever = MediaMetadataRetriever()
-            retriever.setDataSource(context, videoUri)
+            try {
+                retriever.setDataSource(context, videoUri)
 
-            val durationMs = retriever
-                .extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
-                ?.toLongOrNull() ?: return@withContext emptyList()
+                val durationMs = retriever
+                    .extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                    ?.toLongOrNull() ?: return@withContext emptyList()
 
-            val windows = mutableListOf<MotionWindow>()
-            var prevFrame: Bitmap? = null
+                val windows = mutableListOf<MotionWindow>()
+                var prevPixels: IntArray? = null
 
-            var t = 0L
-            while (t < durationMs) {
-                val frame = retriever.getFrameAtTime(
-                    t * 1000,
-                    MediaMetadataRetriever.OPTION_CLOSEST_SYNC
-                )?.let { scaledDown(it) }
+                var t = 0L
+                while (t < durationMs) {
+                    // OPTION_CLOSEST gives per-interval accuracy; OPTION_CLOSEST_SYNC
+                    // snaps to keyframes and can alias motion over long GOP intervals.
+                    val raw = retriever.getFrameAtTime(
+                        t * 1000,
+                        MediaMetadataRetriever.OPTION_CLOSEST
+                    )
+                    if (raw != null) {
+                        val scaled = scaledDown(raw)
+                        raw.recycle()                    // release full-res allocation
+                        val pixels = extractPixels(scaled)
+                        scaled.recycle()
 
-                if (frame != null && prevFrame != null) {
-                    windows += MotionWindow(t, frameDiff(prevFrame!!, frame))
+                        if (prevPixels != null) {
+                            windows += MotionWindow(t, pixelDiff(prevPixels!!, pixels))
+                        }
+                        prevPixels = pixels
+                    }
+                    t += sampleIntervalMs
                 }
-                prevFrame = frame
-                t += sampleIntervalMs
-            }
 
-            retriever.release()
-            normalise(windows)
+                normalise(windows)
+            } finally {
+                retriever.release()
+            }
         }
 
     private fun scaledDown(src: Bitmap): Bitmap =
         Bitmap.createScaledBitmap(src, 160, 90, false)
 
-    private fun frameDiff(a: Bitmap, b: Bitmap): Float {
+    /** Extract pixels into a flat IntArray via a single JNI call — avoids per-pixel getPixel(). */
+    private fun extractPixels(bmp: Bitmap): IntArray {
+        val pixels = IntArray(bmp.width * bmp.height)
+        bmp.getPixels(pixels, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+        return pixels
+    }
+
+    private fun pixelDiff(a: IntArray, b: IntArray): Float {
         var diff = 0L
-        val w = a.width; val h = a.height
-        for (x in 0 until w) for (y in 0 until h) {
-            val pa = a.getPixel(x, y)
-            val pb = b.getPixel(x, y)
+        for (i in a.indices) {
+            val pa = a[i]; val pb = b[i]
             diff += abs(((pa shr 16) and 0xFF) - ((pb shr 16) and 0xFF)).toLong()
             diff += abs(((pa shr 8) and 0xFF) - ((pb shr 8) and 0xFF)).toLong()
             diff += abs((pa and 0xFF) - (pb and 0xFF)).toLong()
         }
-        return diff.toFloat() / (w * h * 3 * 255f)
+        return diff.toFloat() / (a.size * 3 * 255f)
     }
 
     private fun normalise(windows: List<MotionWindow>): List<MotionWindow> {

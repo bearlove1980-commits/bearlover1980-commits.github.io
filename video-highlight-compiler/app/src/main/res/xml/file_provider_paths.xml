@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-files-path name="highlights" path="Movies/VideoHighlights/" />
+    <files-path name="highlights_internal" path="VideoHighlights/" />
+</paths>

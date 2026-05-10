@@ -2,7 +2,9 @@ package com.videohighlight.compiler
 
 import android.content.Context
 import android.net.Uri
+import android.os.Environment
 import com.arthenica.ffmpegkit.FFmpegKit
+import com.arthenica.ffmpegkit.FFmpegKitConfig
 import com.arthenica.ffmpegkit.ReturnCode
 import com.videohighlight.model.HighlightResult
 import com.videohighlight.model.VideoSegment
@@ -29,7 +31,11 @@ class VideoCompiler(private val context: Context) {
         val clipsDir = File(cacheDir, "highlight_clips").apply { mkdirs() }
         clipsDir.listFiles()?.forEach { it.delete() }
 
-        val sourcePath = resolveUri(sourceUri)
+        // Register the content URI with FFmpegKit so native code can read it
+        // via /proc/self/fd/<fd> without bypassing scoped storage.
+        val ffmpegSourcePath = FFmpegKitConfig.getSafParameterForRead(context, sourceUri)
+            ?: return@withContext HighlightResult(emptyList(), "", 0)
+
         val clipFiles = mutableListOf<File>()
 
         segments.forEachIndexed { idx, seg ->
@@ -37,8 +43,16 @@ class VideoCompiler(private val context: Context) {
             val startSec = seg.startMs / 1000.0
             val durationSec = (seg.endMs - seg.startMs) / 1000.0
 
-            val cmd = "-y -ss $startSec -i \"$sourcePath\" -t $durationSec -c copy \"${outFile.absolutePath}\""
-            val success = runFfmpeg(cmd)
+            // Use argument-array form to avoid shell-injection via path characters
+            val args = listOf(
+                "-y",
+                "-ss", startSec.toString(),
+                "-i", ffmpegSourcePath,
+                "-t", durationSec.toString(),
+                "-c", "copy",
+                outFile.absolutePath
+            )
+            val success = runFfmpeg(args)
             if (success && outFile.exists() && outFile.length() > 0) {
                 clipFiles += outFile
             }
@@ -49,35 +63,40 @@ class VideoCompiler(private val context: Context) {
             return@withContext HighlightResult(emptyList(), "", 0)
         }
 
+        // ffconcat format: plain absolute paths, no shell quoting
         val concatList = File(cacheDir, "concat_list.txt")
-        concatList.writeText(clipFiles.joinToString("\n") { "file '${it.absolutePath}'" })
+        concatList.writeText(clipFiles.joinToString("\n") { "file ${it.absolutePath}" })
 
-        val outputsDir = File(
-            context.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES),
-            "VideoHighlights"
-        ).apply { mkdirs() }
+        val outputsDir = (context.getExternalFilesDir(Environment.DIRECTORY_MOVIES)
+            ?: context.filesDir)
+            .let { File(it, "VideoHighlights") }
+            .apply { mkdirs() }
 
         val outputFile = File(outputsDir, "highlight_${System.currentTimeMillis()}.mp4")
-        val concatCmd = "-y -f concat -safe 0 -i \"${concatList.absolutePath}\" -c copy \"${outputFile.absolutePath}\""
-        runFfmpeg(concatCmd)
+        val concatArgs = listOf(
+            "-y",
+            "-f", "concat",
+            "-safe", "0",
+            "-i", concatList.absolutePath,
+            "-c", "copy",
+            outputFile.absolutePath
+        )
+        val concatOk = runFfmpeg(concatArgs)
         onProgress(1f)
+
+        if (!concatOk || !outputFile.exists() || outputFile.length() == 0L) {
+            return@withContext HighlightResult(emptyList(), "", 0)
+        }
 
         val totalMs = segments.sumOf { it.endMs - it.startMs }
         HighlightResult(segments, outputFile.absolutePath, totalMs)
     }
 
-    private suspend fun runFfmpeg(cmd: String): Boolean =
+    private suspend fun runFfmpeg(args: List<String>): Boolean =
         suspendCancellableCoroutine { cont ->
-            FFmpegKit.executeAsync(cmd) { session ->
-                cont.resume(ReturnCode.isSuccess(session.returnCode))
+            val session = FFmpegKit.executeWithArgumentsAsync(args.toTypedArray()) { s ->
+                if (cont.isActive) cont.resume(ReturnCode.isSuccess(s.returnCode))
             }
+            cont.invokeOnCancellation { session.cancel() }
         }
-
-    private fun resolveUri(uri: Uri): String {
-        if (uri.scheme == "file") return uri.path ?: ""
-        val cursor = context.contentResolver.query(uri, arrayOf("_data"), null, null, null)
-        return cursor?.use {
-            if (it.moveToFirst()) it.getString(0) else uri.toString()
-        } ?: uri.toString()
-    }
 }

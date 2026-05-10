@@ -5,6 +5,7 @@ import android.net.Uri
 import com.videohighlight.model.VideoSegment
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlin.math.sqrt
 
 /**
  * Fuses audio, motion, and face signals into a single excitement score per window.
@@ -13,7 +14,7 @@ import kotlinx.coroutines.coroutineScope
  * Weights are tuned empirically; audio spikes dominate because they are the most
  * reliable cross-genre excitement signal.
  */
-class HighlightScorer(private val context: Context) {
+class HighlightScorer(private val context: Context) : AutoCloseable {
 
     private val audioAnalyzer = AudioExcitementAnalyzer(context)
     private val motionAnalyzer = MotionAnalyzer(context)
@@ -42,26 +43,49 @@ class HighlightScorer(private val context: Context) {
         val motionWindows = motionJob.await().also { onProgress(0.7f) }
         val faceWindows = faceJob.await().also { onProgress(0.85f) }
 
+        // If there is no audio track, fall back to motion+face only with rescaled weights
+        val hasAudio = audioWindows.isNotEmpty()
+        val wAudio = if (hasAudio) WEIGHT_AUDIO else 0f
+        val wMotion = if (hasAudio) WEIGHT_MOTION else 0.60f
+        val wFace = if (hasAudio) WEIGHT_FACE else 0.40f
+
         val motionMap = motionWindows.associate { it.startMs to it.motionScore }
         val faceMap = faceWindows.associate { it.startMs to it.excitementScore }
+
+        // Build a unified timeline from all available window start times
+        val allTimes = (motionWindows.map { it.startMs } +
+                faceWindows.map { it.startMs } +
+                audioWindows.map { it.startMs }).toSortedSet()
+
+        if (allTimes.isEmpty()) return@coroutineScope emptyList()
 
         // Normalize audio dB to [0,1]
         val dbValues = audioWindows.map { it.rmsDb }
         val dbMin = dbValues.minOrNull() ?: 0f
-        val dbMax = dbValues.maxOrNull()?.coerceAtLeast(dbMin + 1f) ?: 1f
+        val dbMax = (dbValues.maxOrNull() ?: 0f).coerceAtLeast(dbMin + 1f)
 
-        val scored = audioWindows.map { aw ->
-            val audioNorm = if (aw.isSpike) 1f else (aw.rmsDb - dbMin) / (dbMax - dbMin)
-            val motion = motionMap[aw.startMs] ?: 0f
-            val face = faceMap[aw.startMs] ?: 0f
-            val combined = WEIGHT_AUDIO * audioNorm + WEIGHT_MOTION * motion + WEIGHT_FACE * face
-            aw.startMs to combined
+        val audioByTime = audioWindows.associate { it.startMs to it }
+
+        val scored: List<Pair<Long, Float>> = allTimes.map { t ->
+            val aw = audioByTime[t]
+            val audioNorm = when {
+                aw == null -> 0f
+                aw.isSpike -> 1f
+                else -> (aw.rmsDb - dbMin) / (dbMax - dbMin)
+            }
+            val motion = motionMap[t] ?: 0f
+            val face = faceMap[t] ?: 0f
+            t to (wAudio * audioNorm + wMotion * motion + wFace * face)
         }
 
         val scores = scored.map { it.second }
+        if (scores.isEmpty()) return@coroutineScope emptyList()
+
         val mean = scores.average()
-        val std = kotlin.math.sqrt(scores.sumOf { (it - mean) * (it - mean) } / scores.size)
-        val threshold = (mean + std).toFloat()
+        val variance = scores.sumOf { (it - mean) * (it - mean) } / scores.size
+        val std = sqrt(variance)
+        // Guard against std=0 (uniform video) — use mean as threshold
+        val threshold = if (std < 1e-6) mean else (mean + std)
 
         val hotWindows = scored.filter { it.second >= threshold }
         onProgress(1f)
@@ -76,7 +100,8 @@ class HighlightScorer(private val context: Context) {
         if (hot.isEmpty()) return emptyList()
 
         val segments = mutableListOf<VideoSegment>()
-        var segStart = hot.first().first - PADDING_MS
+        // Clamp segStart to 0 immediately to keep gap calculations correct
+        var segStart = (hot.first().first - PADDING_MS).coerceAtLeast(0L)
         var segEnd = hot.first().first + WINDOW_MS + PADDING_MS
         var bestScore = hot.first().second
 
@@ -89,7 +114,7 @@ class HighlightScorer(private val context: Context) {
                 if (segEnd - segStart >= MIN_SEGMENT_MS) {
                     segments += buildSegment(segStart, segEnd, bestScore, allScores)
                 }
-                segStart = t - PADDING_MS
+                segStart = (t - PADDING_MS).coerceAtLeast(0L)
                 segEnd = t + WINDOW_MS + PADDING_MS
                 bestScore = score
             }
@@ -113,6 +138,8 @@ class HighlightScorer(private val context: Context) {
             .sortedByDescending { it.value }
         if (windowScores.isNotEmpty()) reasons += "peak at ${windowScores.first().key / 1000}s"
         if (score > 0.8f) reasons += "high excitement"
-        return VideoSegment(start.coerceAtLeast(0), end, score, reasons)
+        return VideoSegment(start, end, score, reasons)
     }
+
+    override fun close() = faceAnalyzer.close()
 }
