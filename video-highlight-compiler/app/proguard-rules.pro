@@ -1,0 +1,3 @@
+-keep class com.arthenica.ffmpegkit.** { *; }
+-keep class org.tensorflow.** { *; }
+-keep class com.google.mlkit.** { *; }
