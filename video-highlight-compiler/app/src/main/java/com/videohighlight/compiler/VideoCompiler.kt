@@ -65,7 +65,8 @@ class VideoCompiler(private val context: Context) {
 
         // ffconcat format: plain absolute paths, no shell quoting
         val concatList = File(cacheDir, "concat_list.txt")
-        concatList.writeText(clipFiles.joinToString("\n") { "file ${it.absolutePath}" })
+        // ffconcat requires paths with spaces to be quoted; always quoting is safe
+        concatList.writeText(clipFiles.joinToString("\n") { "file '${it.absolutePath}'" })
 
         val outputsDir = (context.getExternalFilesDir(Environment.DIRECTORY_MOVIES)
             ?: context.filesDir)

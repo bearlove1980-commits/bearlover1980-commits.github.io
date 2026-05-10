@@ -24,7 +24,9 @@ class HighlightScorer(private val context: Context) : AutoCloseable {
         private const val WEIGHT_AUDIO = 0.50f
         private const val WEIGHT_MOTION = 0.30f
         private const val WEIGHT_FACE = 0.20f
-        private const val WINDOW_MS = 500L
+        private const val AUDIO_WINDOW_MS = 500L   // fine-grained audio spike detection
+        private const val MOTION_WINDOW_MS = 1000L // I-frame seek interval (practical limit)
+        private const val FACE_WINDOW_MS = 2000L   // ACCURATE mode is expensive; 2s is sufficient
         private const val MIN_SEGMENT_MS = 3_000L
         private const val PADDING_MS = 1_500L
     }
@@ -35,9 +37,9 @@ class HighlightScorer(private val context: Context) : AutoCloseable {
     ): List<VideoSegment> = coroutineScope {
 
         onProgress(0.1f)
-        val audioJob = async { audioAnalyzer.analyze(videoUri, WINDOW_MS) }
-        val motionJob = async { motionAnalyzer.analyze(videoUri, WINDOW_MS) }
-        val faceJob = async { faceAnalyzer.analyze(videoUri, WINDOW_MS) }
+        val audioJob = async { audioAnalyzer.analyze(videoUri, AUDIO_WINDOW_MS) }
+        val motionJob = async { motionAnalyzer.analyze(videoUri, MOTION_WINDOW_MS) }
+        val faceJob = async { faceAnalyzer.analyze(videoUri, FACE_WINDOW_MS) }
 
         val audioWindows = audioJob.await().also { onProgress(0.4f) }
         val motionWindows = motionJob.await().also { onProgress(0.7f) }

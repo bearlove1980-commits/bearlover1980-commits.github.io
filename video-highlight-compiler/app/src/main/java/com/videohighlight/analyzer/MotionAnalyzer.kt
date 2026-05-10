@@ -32,11 +32,12 @@ class MotionAnalyzer(private val context: Context) {
 
                 var t = 0L
                 while (t < durationMs) {
-                    // OPTION_CLOSEST gives per-interval accuracy; OPTION_CLOSEST_SYNC
-                    // snaps to keyframes and can alias motion over long GOP intervals.
+                    // OPTION_CLOSEST_SYNC is fast (I-frame only). Motion detection
+                    // only needs relative change between samples, so keyframe aliasing
+                    // is acceptable and far faster than OPTION_CLOSEST on long videos.
                     val raw = retriever.getFrameAtTime(
                         t * 1000,
-                        MediaMetadataRetriever.OPTION_CLOSEST
+                        MediaMetadataRetriever.OPTION_CLOSEST_SYNC
                     )
                     if (raw != null) {
                         val scaled = scaledDown(raw)
