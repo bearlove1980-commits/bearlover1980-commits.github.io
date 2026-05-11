@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>朝槻 ケアプラン一式 R8</title>
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 12mm 14mm 12mm 14mm;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'IPAGothic', 'IPAゴシック', 'WenQuanYi Zen Hei', sans-serif;
+    font-size: 8pt;
+    line-height: 1.5;
+    color: #111;
+    background: #fff;
+  }
+  .page {
+    page-break-after: always;
+    width: 100%;
+  }
+  .page:last-child { page-break-after: avoid; }
+
+  /* ヘッダー */
+  .page-header {
+    background: #1a3a5c;
+    color: #fff;
+    padding: 5px 8px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .page-header .facility { font-size: 7pt; opacity: 0.85; }
+  .page-header .doc-title { font-size: 11pt; font-weight: bold; }
+  .page-header .page-num { font-size: 7pt; opacity: 0.85; }
+
+  /* 利用者情報バー */
+  .user-info-bar {
+    border: 1px solid #1a3a5c;
+    padding: 3px 8px;
+    margin-bottom: 6px;
+    font-size: 7.5pt;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: #f0f4fa;
+  }
+  .user-info-bar span { white-space: nowrap; }
+  .user-info-bar .label { font-weight: bold; color: #1a3a5c; }
+
+  /* 注記 */
+  .note-box {
+    border: 1px dashed #999;
+    background: #fffbea;
+    padding: 3px 8px;
+    font-size: 7pt;
+    margin-bottom: 6px;
+    color: #7a5f00;
+  }
+
+  /* テーブル共通 */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.5pt;
+    margin-bottom: 8px;
+  }
+  th, td {
+    border: 1px solid #555;
+    padding: 3px 5px;
+    vertical-align: top;
+  }
+  th {
+    background: #2c5282;
+    color: #fff;
+    text-align: center;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  tr:nth-child(even) td { background: #f7f9fc; }
+  .col-no   { width: 3%; text-align: center; }
+  .col-area { width: 12%; }
+  .col-status { width: 22%; }
+  .col-issue  { width: 22%; }
+  .col-care   { width: 41%; }
+
+  /* 第1表 */
+  .table-1col th { width: 22%; background: #2c5282; }
+  .table-1col td { background: #fff; }
+
+  /* 第2表 */
+  .col-needs  { width: 14%; }
+  .col-longterm { width: 13%; }
+  .col-period { width: 8%; text-align: center; }
+  .col-short  { width: 11%; }
+  .col-service{ width: 40%; }
+  .col-staff  { width: 8%; }
+
+  /* 口腔衛生・モニタリング */
+  .section-title {
+    font-size: 9pt;
+    font-weight: bold;
+    color: #1a3a5c;
+    border-left: 4px solid #1a3a5c;
+    padding-left: 6px;
+    margin: 8px 0 4px 0;
+  }
+  .monitoring-table th { background: #4a6fa5; }
+  .monitoring-table .col-item { width: 18%; font-weight: bold; background: #e8eef7; }
+
+  /* 署名欄 */
+  .sign-box {
+    border: 1px solid #999;
+    padding: 4px 8px;
+    margin-top: 6px;
+    font-size: 7.5pt;
+  }
+
+  /* 警告ボックス */
+  .warning-box {
+    border: 1.5px solid #c0392b;
+    background: #fef8f8;
+    padding: 4px 8px;
+    margin-top: 6px;
+    font-size: 7pt;
+    color: #7b241c;
+  }
+
+  ul { padding-left: 1em; margin: 0; }
+  li { margin-bottom: 1px; }
+  .undecided { color: #c0392b; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- PAGE 1: アセスメント（包括）検討表 -->
+<!-- ============================================================ -->
+<div class="page">
+  <div class="page-header">
+    <span class="facility">清流園 地域密着型特養 八雲ユニット</span>
+    <span class="doc-title">アセスメント（包括）検討表</span>
+    <span class="page-num">1 / 4</span>
+  </div>
+  <div class="user-info-bar">
+    <span><span class="label">氏名：</span>朝槻 <span class="undecided">【未定】</span>（あさつき <span class="undecided">【未定】</span>）</span>
+    <span><span class="label">生年月日：</span><span class="undecided">【未定】</span></span>
+    <span><span class="label">性別：</span>男</span>
+    <span><span class="label">要介護度：</span><span class="undecided">【未定】</span></span>
+    <span><span class="label">入所日：</span>R8/5/13</span>
+    <span><span class="label">計画期間：</span>R8/5/13 〜 R9/5/12（第1回）</span>
+    <span><span class="label">作成者：</span>布野 一通</span>
+    <span><span class="label">作成日：</span>R8/5/13</span>
+  </div>
+
+  <table>
+    <colgroup>
+      <col class="col-no">
+      <col class="col-area">
+      <col class="col-status">
+      <col class="col-issue">
+      <col class="col-care">
+    </colgroup>
+    <thead>
+      <tr>
+        <th class="col-no">No</th>
+        <th class="col-area">アセスメント領域</th>
+        <th class="col-status">現状</th>
+        <th class="col-issue">問題点・解決すべき課題</th>
+        <th class="col-care">対応するケア項目</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="col-no">1</td>
+        <td><b>食事・水分摂取等に関するケア</b></td>
+        <td>誤嚥性肺炎にて入院後、退院を経て入所。提供食：おかゆ・超きざみ・とろみあり。食形態・水分のとろみ対応が必要。</td>
+        <td>①嚥下機能：誤嚥性肺炎の既往あり、誤嚥リスク高い<br>②摂取動作：食事形態・とろみ調整が必要<br>③水分摂取：とろみ付与による水分不足リスク</td>
+        <td>食形態（おかゆ・超きざみ）・とろみ濃度を徹底管理。姿勢を整えて提供・見守り。誤嚥予防（食事中の観察強化・むせ込み確認）。水分摂取量の記録。</td>
+      </tr>
+      <tr>
+        <td class="col-no">2</td>
+        <td><b>排泄に関するケア</b></td>
+        <td>紙パンツ・パット使用。排泄状況の観察が必要。</td>
+        <td>⑤排泄動作：介助が必要<br>⑩排便コントロール：確認・管理が必要</td>
+        <td>定時排泄確認・パット交換。排泄量・性状の記録。陰部洗浄・皮膚状態の観察。</td>
+      </tr>
+      <tr>
+        <td class="col-no">3</td>
+        <td><b>入浴・清拭等に関するケア</b></td>
+        <td>リフト浴使用。全介助にて実施。</td>
+        <td>⑥洗身動作：全介助<br>⑨身体の清潔：皮膚状態の継続観察が必要</td>
+        <td>リフト浴にて全介助で実施。入浴時に皮膚状態（発赤・発疹等）を観察し記録する。</td>
+      </tr>
+      <tr>
+        <td class="col-no">4</td>
+        <td><b>洗面・口腔清潔・整容・更衣に関するケア</b></td>
+        <td>口腔ケアの状況<span class="undecided">【未定】</span>。誤嚥性肺炎の既往より口腔内清潔の維持が特に重要。</td>
+        <td>⑦口腔清潔：誤嚥性肺炎予防のため口腔ケアの徹底が必要<br>⑬更衣：<span class="undecided">【未定】</span></td>
+        <td>毎食後の口腔ケア実施。口腔体操の実施。歯科衛生士による観察・指導を受ける。</td>
+      </tr>
+      <tr>
+        <td class="col-no">5</td>
+        <td><b>基本動作介助・リハビリテーション等に関するケア</b></td>
+        <td>移乗は一人で可能（自立）。移動は車いす使用・自操不可（介助が必要）。</td>
+        <td>⑥起居動作：自立（移乗）<br>⑦移動：車いす介助が必要<br>廃用症候群予防：入院後のため体力低下に留意</td>
+        <td>移乗は本人のペースで自立を促す。移動は車いす介助を実施。端座位・リハビリを取り入れ廃用予防。</td>
+      </tr>
+      <tr>
+        <td class="col-no">6</td>
+        <td><b>医療・健康に関するケア</b></td>
+        <td>【疾患】誤嚥性肺炎（入院歴あり）。その他既往歴<span class="undecided">【未定】</span>。<br>内服薬：<span class="undecided">【未定】</span>。主治医：<span class="undecided">【未定】</span>。</td>
+        <td>⑤治療中の疾患：誤嚥性肺炎再発予防・全身状態の継続観察<br>⑦薬剤管理：<span class="undecided">【未定】</span></td>
+        <td>主治医・医療機関との連携。バイタル測定・体重測定・服薬管理を毎日実施。体調変化時は看護師へ速報。</td>
+      </tr>
+      <tr>
+        <td class="col-no">7</td>
+        <td><b>心理・社会面等に関するケア</b></td>
+        <td>入所間もないため生活環境への適応支援が必要。趣味・好みの活動：<span class="undecided">【未定】</span>。家族構成・面会状況：<span class="undecided">【未定】</span>。</td>
+        <td>⑦記憶・認知：<span class="undecided">【未定】</span><br>⑧精神症状：入所初期の不安・環境変化への対応が必要</td>
+        <td>傾聴・共感を基本とした関わり。生活リズムの確立。ユニット活動・行事参加を促す。家族面会の促進。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note-box">
+    ※ <span class="undecided">【未定】</span> の項目は後日情報入手次第、速やかに更新すること。
+  </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- PAGE 2: 施設サービス計画書（第１表） -->
+<!-- ============================================================ -->
+<div class="page">
+  <div class="page-header">
+    <span class="facility">清流園 地域密着型特養 八雲ユニット</span>
+    <span class="doc-title">施設サービス計画書（第１表）</span>
+    <span class="page-num">2 / 4</span>
+  </div>
+  <div class="user-info-bar">
+    <span><span class="label">氏名：</span>朝槻 <span class="undecided">【未定】</span>（あさつき <span class="undecided">【未定】</span>）</span>
+    <span><span class="label">生年月日：</span><span class="undecided">【未定】</span></span>
+    <span><span class="label">性別：</span>男</span>
+    <span><span class="label">要介護度：</span><span class="undecided">【未定】</span></span>
+    <span><span class="label">利用者番号：</span><span class="undecided">【未定】</span></span>
+    <span><span class="label">計画期間：</span>R8/5/13 〜 R9/5/12（第1回）</span>
+    <span><span class="label">作成者：</span>布野 一通</span>
+    <span><span class="label">作成日：</span>R8/5/13</span>
+  </div>
+
+  <table class="table-1col">
+    <colgroup><col style="width:20%"><col style="width:80%"></colgroup>
+    <tbody>
+      <tr>
+        <th>認定情報</th>
+        <td>認定日：<span class="undecided">【未定】</span>　有効期間：<span class="undecided">【未定】</span>　要介護状態区分：<span class="undecided">【未定】</span></td>
+      </tr>
+      <tr>
+        <th>作成情報</th>
+        <td>初回作成日：R8/5/13　計画作成日：R8/5/13（第1回）　計画作成者：布野 一通</td>
+      </tr>
+      <tr>
+        <th>利用者本人の意向</th>
+        <td><span class="undecided">【未定】</span>（入所後に確認・記録すること）</td>
+      </tr>
+      <tr>
+        <th>家族の意向</th>
+        <td><span class="undecided">【未定】</span>（入所後に確認・記録すること）</td>
+      </tr>
+      <tr>
+        <th>認定審査会の意見および<br>サービスの種類の指定</th>
+        <td>特になし</td>
+      </tr>
+      <tr>
+        <th>総合的な援助の方針</th>
+        <td>
+          誤嚥性肺炎にて入院後、退院を経て入所されました。再発予防を最優先に、食事形態（おかゆ・超きざみ・とろみあり）の徹底管理と毎食後の口腔ケアを実施します。<br>
+          毎日バイタル測定・体重管理・服薬管理を行い、主治医・医療機関との連携を密に図っていきます。<br>
+          移乗は自立されていますが、移動は車いす介助が必要なため、安全に配慮しながら廃用症候群の予防を意識したリハビリ的関わりを継続します。<br>
+          入所初期の不安や環境変化に配慮し、傾聴・共感を基本とした関わりで安心して生活できるよう支援していきます。<br>
+          排泄・入浴（リフト浴）においては尊厳を守りながら丁寧に介助を行います。
+        </td>
+      </tr>
+      <tr>
+        <th>長期目標<br>（R8/5/13 〜 R9/5/12）</th>
+        <td>
+          ① 誤嚥性肺炎の再発を防ぎ、安定した健康状態で生活を続ける。<br>
+          ② 安心して施設生活に慣れ、毎日穏やかに過ごすことができる。<br>
+          ③ 残存機能（移乗自立等）を維持しながら、安全な日常生活を送る。
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="sign-box">
+    本計画について利用者及び家族に説明し、同意を得たうえで交付する。<br><br>
+    同意日：　　　年　　月　　日　　　利用者署名：　　　　　　　　　　　　　　家族署名：　　　　　　　　　　　　　　　施設サービス計画作成者署名：布野 一通
+  </div>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- PAGE 3: 施設サービス計画書（第２表）① -->
+<!-- ============================================================ -->
+<div class="page">
+  <div class="page-header">
+    <span class="facility">清流園 地域密着型特養 八雲ユニット</span>
+    <span class="doc-title">施設サービス計画書（第２表）① 食事・排泄・入浴・移動・医療</span>
+    <span class="page-num">3 / 4</span>
+  </div>
+  <div class="user-info-bar">
+    <span><span class="label">氏名：</span>朝槻 <span class="undecided">【未定】</span></span>
+    <span><span class="label">要介護度：</span><span class="undecided">【未定】</span></span>
+    <span><span class="label">計画期間：</span>R8/5/13 〜 R9/5/12</span>
+    <span><span class="label">作成者：</span>布野 一通</span>
+    <span><span class="label">作成日：</span>R8/5/13</span>
+  </div>
+
+  <table>
+    <colgroup>
+      <col class="col-needs">
+      <col class="col-longterm">
+      <col class="col-period">
+      <col class="col-short">
+      <col class="col-period">
+      <col class="col-service">
+      <col class="col-staff">
+    </colgroup>
+    <thead>
+      <tr>
+        <th class="col-needs">生活全般の解決すべき課題（ニーズ）</th>
+        <th class="col-longterm">長期目標</th>
+        <th class="col-period">期間</th>
+        <th class="col-short">短期目標</th>
+        <th class="col-period">期間</th>
+        <th class="col-service">サービス内容</th>
+        <th class="col-staff">担当者</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>誤嚥を防いで食事をおいしく食べたい。</td>
+        <td>誤嚥性肺炎を再発させず、適切な食形態で安全に食事を続ける。</td>
+        <td>R8/5/13〜R9/5/12</td>
+        <td>食形態・とろみ管理を徹底し、むせ込みなく食事ができる。</td>
+        <td>R8/5/13〜R8/11/12</td>
+        <td>
+          a 食形態（おかゆ・超きざみ）・とろみ濃度を毎食確認して提供する。<br>
+          b 食事時の姿勢を整え、見守りを実施する。むせ込み・ため込みに注意。<br>
+          c 食事量・水分量を記録し、体重管理と合わせて管理する。<br>
+          d 体調不良・発熱時は早期に看護師へ報告する。
+        </td>
+        <td>介護員<br>看護職員<br>栄養士<br>担当CM：布野</td>
+      </tr>
+      <tr>
+        <td>排泄を清潔に保ちたい。</td>
+        <td>排泄状況を適切に管理し、皮膚トラブルなく清潔に過ごす。</td>
+        <td>R8/5/13〜R9/5/12</td>
+        <td>定時交換・確認を行い、皮膚トラブルなく過ごす。</td>
+        <td>R8/5/13〜R8/11/12</td>
+        <td>
+          a 定時に紙パンツ・パット確認・交換を実施する。<br>
+          b 排泄量・性状・回数を記録する。<br>
+          c 陰部洗浄・ワセリン塗布等で皮膚保護を行う。<br>
+          d 排泄パターンを把握しトイレ誘導も検討する。
+        </td>
+        <td>介護員<br>看護職員</td>
+      </tr>
+      <tr>
+        <td>入浴して清潔にしたい。</td>
+        <td>リフト浴にて安全に入浴し、清潔な身体を保つ。</td>
+        <td>R8/5/13〜R9/5/12</td>
+        <td>入浴時に皮膚トラブルなく安全に入浴できる。</td>
+        <td>R8/5/13〜R8/11/12</td>
+        <td>
+          a リフト浴にて全介助で入浴を実施する。<br>
+          b 入浴時に皮膚状態（発赤・発疹・褥瘡等）を観察し記録する。<br>
+          c 本人の体調・表情を確認しながら安心できる声かけをする。
+        </td>
+        <td>介護員<br>看護職員</td>
+      </tr>
+      <tr>
+        <td>安全に移動したい。</td>
+        <td>車いす介助による安全な移動を継続し、廃用症候群を予防する。</td>
+        <td>R8/5/13〜R9/5/12</td>
+        <td>安全に車いす移動ができ、移乗動作を自立で継続できる。</td>
+        <td>R8/5/13〜R8/11/12</td>
+        <td>
+          a 移動時は車いす介助を実施する（自操不可のため）。<br>
+          b 移乗は本人のペースで自立を促す（安全確認を徹底）。<br>
+          c 端座位・座位保持・下肢体操等で廃用予防を図る。<br>
+          d リハビリ職員と連携し機能維持を支援する。
+        </td>
+        <td>介護員<br>機能訓練指導員</td>
+      </tr>
+      <tr>
+        <td>健康を維持して安心して過ごしたい。</td>
+        <td>誤嚥性肺炎の再発を防ぎ、安定した全身状態を維持する。</td>
+        <td>R8/5/13〜R9/5/12</td>
+        <td>発熱・肺炎症状なく、安定した状態で過ごす。</td>
+        <td>R8/5/13〜R8/11/12</td>
+        <td>
+          a バイタル測定（体温・血圧・SpO₂等）・体重測定を毎日実施する。<br>
+          b 服薬管理を確実に行う。<br>
+          c 主治医・医療機関との連携指示を図る。<br>
+          d 発熱・SpO₂低下・咳嗽増悪時は速やかに看護師へ報告する。
+        </td>
+        <td>看護職員<br>主治医<br>介護員<br>担当CM：布野</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+<!-- ============================================================ -->
+<!-- PAGE 4: 口腔衛生計画・モニタリング情報 -->
+<!-- ============================================================ -->
+<div class="page">
+  <div class="page-header">
+    <span class="facility">清流園 地域密着型特養 八雲ユニット</span>
+    <span class="doc-title">施設サービス計画書（第２表）② 口腔衛生計画・モニタリング情報</span>
+    <span class="page-num">4 / 4</span>
+  </div>
+  <div class="user-info-bar">
+    <span><span class="label">氏名：</span>朝槻 <span class="undecided">【未定】</span></span>
+    <span><span class="label">要介護度：</span><span class="undecided">【未定】</span></span>
+    <span><span class="label">計画期間：</span>R8/5/13 〜 R9/5/12</span>
+    <span><span class="label">作成者：</span>布野 一通</span>
+    <span><span class="label">作成日：</span>R8/5/13</span>
+  </div>
+
+  <div class="section-title">＜口腔衛生計画＞</div>
+  <table>
+    <colgroup>
+      <col class="col-needs">
+      <col class="col-longterm">
+      <col class="col-period">
+      <col class="col-short">
+      <col class="col-period">
+      <col class="col-service">
+      <col class="col-staff">
+    </colgroup>
+    <thead>
+      <tr>
+        <th class="col-needs">生活全般の解決すべき課題（ニーズ）</th>
+        <th class="col-longterm">長期目標</th>
+        <th class="col-period">期間</th>
+        <th class="col-short">短期目標</th>
+        <th class="col-period">期間</th>
+        <th class="col-service">サービス内容</th>
+        <th class="col-staff">担当者</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>誤嚥性肺炎を防ぐ。口から食事を続けたい。</td>
+        <td>口腔内の清潔を保ち、誤嚥性肺炎の再発を予防する。</td>
+        <td>R8/5/13〜R9/5/12</td>
+        <td>口腔ケアを毎食後実施し、口腔内清潔を保つ。</td>
+        <td>R8/5/13〜R8/11/12</td>
+        <td>
+          a 食前に口腔体操（嚥下体操）を実施する。<br>
+          b 毎食後に口腔ケア（歯ブラシ・洗口剤等）を実施する。口腔内残渣の確認。<br>
+          c 歯科衛生士による定期的な観察・指導を受ける。<br>
+          d 口腔内の状態（粘膜・歯肉・舌・残歯等）を観察し記録する。<br>
+          e 義歯がある場合は着脱・洗浄・管理を徹底する（義歯有無：<span class="undecided">【未定】</span>）。
+        </td>
+        <td>歯科医師<br>歯科衛生士<br>介護員<br>本人</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-title">【モニタリング情報・初回（R8/5/13 入所時）引き継ぎ事項】</div>
+  <table class="monitoring-table">
+    <colgroup><col style="width:18%"><col style="width:82%"></colgroup>
+    <tbody>
+      <tr>
+        <td class="col-item">入所経緯</td>
+        <td>誤嚥性肺炎にて入院、退院後に清流園 八雲ユニットへ入所（R8/5/13）。</td>
+      </tr>
+      <tr>
+        <td class="col-item">食事</td>
+        <td>おかゆ・超きざみ・とろみあり。食形態・とろみ濃度の徹底管理が最重要課題。</td>
+      </tr>
+      <tr>
+        <td class="col-item">排泄</td>
+        <td>紙パンツ・パット使用。排泄パターンの把握と皮膚管理を開始する。</td>
+      </tr>
+      <tr>
+        <td class="col-item">入浴</td>
+        <td>リフト浴（全介助）。皮膚状態の初回観察を入浴時に実施すること。</td>
+      </tr>
+      <tr>
+        <td class="col-item">移乗・移動</td>
+        <td>移乗：自立。移動：車いす介助（自操不可）。安全な移乗動作の継続を支援。</td>
+      </tr>
+      <tr>
+        <td class="col-item">医療</td>
+        <td>主治医・内服薬・医療機関等の情報は<span class="undecided">【未定】</span>。情報入手次第、計画に反映すること。</td>
+      </tr>
+      <tr>
+        <td class="col-item">本人・家族意向</td>
+        <td>入所後に確認・記録すること。</td>
+      </tr>
+      <tr>
+        <td class="col-item">次回モニタリング予定</td>
+        <td>R8/11/13（入所6か月後）</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="warning-box">
+    ※ 本計画は入所時の暫定計画です。担当者会議（入所後1〜2週間以内に開催予定）の内容を踏まえ、速やかに本計画書を更新・確定し、署名・交付を行うこと。<br>
+    ※ <span class="undecided">【未定】</span> の項目（氏名・生年月日・要介護度・主治医・内服薬・家族意向等）は情報入手次第、速やかに記入・更新すること。
+  </div>
+</div>
+
+</body>
+</html>
